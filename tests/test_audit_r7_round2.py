@@ -288,14 +288,15 @@ def test_ci_pillow_vuln_ignore_list_is_complete() -> None:
     import subprocess
     import sys
 
-    ci_path = Path(__file__).resolve().parent.parent / ".github" / "workflows" / "ci.yml"
+    repo_root = Path(__file__).resolve().parent.parent
+    ci_path = repo_root / ".github" / "workflows" / "ci.yml"
     ci = ci_path.read_text(encoding="utf-8")
 
     result = subprocess.run(
         [sys.executable, "-m", "pip_audit", "-r", "requirements.lock", "--format", "json"],
         capture_output=True,
         text=True,
-        cwd=str(ci_path.parent.parent),
+        cwd=str(repo_root),
     )
     try:
         payload = json.loads(result.stdout)

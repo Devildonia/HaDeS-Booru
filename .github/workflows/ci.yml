@@ -96,55 +96,10 @@ jobs:
         run: pip install pip-audit
 
       - name: Audit locked dependencies
-        # Pillow 12.3.0 CVEs (all fixed in 13.0.0) are ignored on purpose: Gradio 6.x
-        # hard-pins pillow<13, so the fixed release cannot be installed alongside it
-        # (a fresh `pip install -r requirements.txt` would fail otherwise). Practical
-        # impact is limited: Pillow here only parses local user-provided image files,
-        # and `MAX_IMAGE_PIXELS` (64 MP) caps decompression-bomb exposure.
-        # REVIEW DATE: 2026-10-25 (audit R8-C added CVE-2026-112398 + CVE-2026-114501;
-        # Brotli 1.2.1 fixed PYSEC-2026-4322/GHSA-9v8h-qqgm-4m35 and is now locked).
-        # Remove ALL of these ignores as soon as Gradio supports Pillow 13.
+        # Pillow 13.0.0 CVE-2026-137940 (GHSA-rr9w-vmjp-9cg9) has no upstream fix yet.
+        # It only affects PIL.ImageMath integer divide/modulo (INT32_MIN / -1) on mode-I
+        # images, and this codebase never imports or calls PIL.ImageMath.
+        # REVIEW DATE: 2027-01-29 — remove this ignore as soon as Pillow publishes a fix.
         run: |
           python -m pip_audit -r requirements.lock \
-            --ignore-vuln CVE-2026-96636 \
-            --ignore-vuln CVE-2026-96637 \
-            --ignore-vuln CVE-2026-96638 \
-            --ignore-vuln CVE-2026-96639 \
-            --ignore-vuln CVE-2026-96640 \
-            --ignore-vuln CVE-2026-96641 \
-            --ignore-vuln CVE-2026-96642 \
-            --ignore-vuln CVE-2026-96643 \
-            --ignore-vuln CVE-2026-96644 \
-            --ignore-vuln CVE-2026-96778 \
-            --ignore-vuln GHSA-78g4-xqwv-q3g8 \
-            --ignore-vuln CVE-2026-112390 \
-            --ignore-vuln CVE-2026-112391 \
-            --ignore-vuln CVE-2026-112392 \
-            --ignore-vuln CVE-2026-112393 \
-            --ignore-vuln CVE-2026-112395 \
-            --ignore-vuln CVE-2026-112396 \
-            --ignore-vuln CVE-2026-112397 \
-            --ignore-vuln CVE-2026-112399 \
-            --ignore-vuln CVE-2026-112400 \
-            --ignore-vuln CVE-2026-112401 \
-            --ignore-vuln CVE-2026-112402 \
-            --ignore-vuln CVE-2026-112404 \
-            --ignore-vuln CVE-2026-112405 \
-            --ignore-vuln CVE-2026-112406 \
-            --ignore-vuln CVE-2026-112891 \
-            --ignore-vuln CVE-2026-112892 \
-            --ignore-vuln CVE-2026-112893 \
-            --ignore-vuln CVE-2026-112894 \
-            --ignore-vuln CVE-2026-112895 \
-            --ignore-vuln CVE-2026-112896 \
-            --ignore-vuln CVE-2026-112897 \
-            --ignore-vuln CVE-2026-112899 \
-            --ignore-vuln CVE-2026-112900 \
-            --ignore-vuln CVE-2026-112901 \
-            --ignore-vuln CVE-2026-112398 \
-            --ignore-vuln CVE-2026-114501 \
-            --ignore-vuln CVE-2026-112394 \
-            --ignore-vuln CVE-2026-112403 \
-            --ignore-vuln CVE-2026-112902 \
-            --ignore-vuln CVE-2026-128066 \
-            --ignore-vuln CVE-2026-128067
+            --ignore-vuln CVE-2026-137940
